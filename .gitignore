@@ -1,0 +1,14 @@
+/build/
+/dist/
+/sign.sh
+*.local.md
+.DS_Store
+*.pem
+*.key
+*.keychain*
+*.p12
+*.app/
+*.dmg
+.env*
+*.mobileprovision
+*.keychain-db
