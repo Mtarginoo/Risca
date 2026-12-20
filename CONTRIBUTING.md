@@ -1,6 +1,6 @@
 # Contributing to Risca
 
-Fork the repository, create a branch, and describe the change and your test results in a pull request. Use sample images for screenshots and bug reports. Write documentation in English and keep app labels consistent with the Brazilian Portuguese interface.
+Fork the repository, create a branch, and describe the change and your test results in a pull request. Use sample images for screenshots and bug reports. Write documentation in English and provide interface strings in English, Spanish, and Brazilian Portuguese.
 
 ## Setup
 
@@ -19,6 +19,7 @@ Run these commands from the repository root.
 ## Project layout
 
 - `Risca.swift` manages the menu bar, capture permissions, screenshots, and editor windows.
+- `Language.swift` defines the supported languages and interface text. Keep system permission descriptions in `Resources/*.lproj/InfoPlist.strings` in sync.
 - `Keys.swift` handles global shortcuts, conflicts, and persistence.
 - `Editor.swift` handles selection, annotations, undo, clipboard output, and saving.
 - `Drawing.swift` renders annotations, maps screen coordinates to pixels, and encodes images.

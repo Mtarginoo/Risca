@@ -1,6 +1,6 @@
 # Risca
 
-Capture a region of your screen, draw an arrow, and paste the result straight into a conversation. Risca lives in the macOS menu bar and edits images locally. The interface is in Brazilian Portuguese.
+Capture a region of your screen, draw an arrow, and paste the result straight into a conversation. Risca lives in the macOS menu bar and edits images locally. The interface defaults to English and also supports Spanish and Brazilian Portuguese.
 
 **[Download Risca for Mac (.dmg)](https://github.com/Mtarginoo/Risca/releases/latest/download/Risca.dmg)** · [Releases and checksums](https://github.com/Mtarginoo/Risca/releases/latest) · [Contributing](CONTRIBUTING.md)
 
@@ -24,18 +24,22 @@ Keep Gatekeeper enabled. If macOS reports malware or a damaged file, stop the in
 
 ### First capture and screen access
 
-1. Press **Control + Option + 4** (⌃⌥4) or click the pencil and choose **Select area** (*Selecionar área*).
+1. Press **Control + Option + 4** (⌃⌥4) or click the pencil and choose **Select area**.
 2. On the first request, allow Risca under **System Settings → Privacy & Security → Screen & System Audio Recording**. On some macOS versions this is called **Screen Recording**. Quit and reopen Risca if prompted, then press the shortcut again.
 3. Drag a rectangle around the area you want. Draw an arrow or press **T** and click to add text. Press Return to finish typing.
 4. Press **⌘C** to copy, then **⌘V** in the destination app. To save a file instead, use **⌘S** and select PNG, JPEG, or TIFF from the format menu.
 
-For an entire display, choose **Full screen** (*Tela inteira*). On a multi-monitor setup, the shortcut captures the display under the pointer. To edit an existing image without granting screen access, choose **Open image** (*Abrir imagem…*).
+For an entire display, choose **Full screen**. On a multi-monitor setup, the shortcut captures the display under the pointer. To edit an existing image without granting screen access, choose **Open image**.
+
+## Language
+
+Click the menu bar pencil and open **Settings → Language**. Choose **English**, **Español**, or **Português (Brasil)**. Changes apply immediately and persist across launches. Changing the language keeps your shortcuts and export format. Native macOS dialogs may follow your system language.
 
 ## Custom shortcuts
 
-Click the pencil, open **Shortcuts** (*Atalhos…*), and choose **Add** (*Adicionar*) beside either capture action. Press a single key such as F6 or a key combination. Repeat to assign multiple shortcuts to the same action. Changes are saved automatically. Press Escape to cancel recording or click the minus icon to remove a shortcut.
+Click the pencil, open **Settings…**, and choose **Add** beside either capture action. Press a single key such as F6 or a key combination. Repeat to assign multiple shortcuts to the same action. Changes are saved automatically. Press Escape to cancel recording or click the minus icon to remove a shortcut.
 
-A global shortcut reserves its keys across apps. Prefer a spare function key over a letter you type often. Some keyboards require Fn to send function keys. Media keys and system-reserved combinations may not reach Risca. If a shortcut shows **Unavailable** (*Indisponível*), remove it and choose a different key. Capture shortcuts pause while you edit or save.
+A global shortcut reserves its keys across apps. Prefer a spare function key over a letter you type often. Some keyboards require Fn to send function keys. Media keys and system-reserved combinations may not reach Risca. If a shortcut shows **Unavailable**, remove it and choose a different key. Capture shortcuts pause while you edit or save.
 
 <img src="docs/shortcuts.png" width="480" alt="Shortcut settings with two example bindings for region capture and one for full screen">
 

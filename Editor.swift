@@ -6,6 +6,7 @@ final class EditorWindow:NSWindow {
 }
 
 @MainActor final class Canvas:NSView, NSTextFieldDelegate {
+    let l:Language
     let picture:Picture
     var selection:CGRect
     var marks = [Mark]()
@@ -30,7 +31,8 @@ final class EditorWindow:NSWindow {
     var format:PictureFormat { PictureFormat(rawValue:UserDefaults.standard.integer(forKey:"format")) ?? .png }
     override var acceptsFirstResponder:Bool { true }
     override func acceptsFirstMouse(for event:NSEvent?) -> Bool { true }
-    init(frame:CGRect,picture:Picture,full:Bool) {
+    init(frame:CGRect,picture:Picture,full:Bool,language:Language) {
+        self.l = language
         self.picture = picture
         selection = full ? picture.frame : .zero
         super.init(frame:frame)
@@ -49,25 +51,25 @@ final class EditorWindow:NSWindow {
         for t in Tool.allCases {
             let b = NSButton()
             b.tag = t.rawValue
-            setup(b,t.symbol,"\(t.title) (\(t.key.uppercased()))",#selector(selectTool))
+            setup(b,t.symbol,"\(l(t.title)) (\(t.key.uppercased()))",#selector(selectTool))
             buttons.append(b)
         }
         divider()
-        setup(colorButton,"circle.fill","Cor",#selector(palette))
-        setup(sizeButton,"lineweight","Espessura e tamanho do texto",#selector(weights))
+        setup(colorButton,"circle.fill",l(.color),#selector(palette))
+        setup(sizeButton,"lineweight",l(.weight),#selector(weights))
         divider()
-        setup(undoButton,"arrow.uturn.backward","Desfazer (⌘Z)",#selector(undoMark))
-        setup(redoButton,"arrow.uturn.forward","Refazer (⇧⌘Z)",#selector(redoMark))
+        setup(undoButton,"arrow.uturn.backward",l(.undo),#selector(undoMark))
+        setup(redoButton,"arrow.uturn.forward",l(.redo),#selector(redoMark))
         divider()
-        setup(NSButton(),"square.and.arrow.down","Salvar como… (⌘S)",#selector(save))
+        setup(NSButton(),"square.and.arrow.down",l(.saveAs),#selector(save))
         let copy = NSButton()
-        setup(copy,"doc.on.doc","Copiar (⌘C ou Enter)",#selector(copyShot),width:86)
-        copy.title = " Copiar"
+        setup(copy,"doc.on.doc",l(.copyHint),#selector(copyShot),width:86)
+        copy.title = l(.copy)
         copy.font = .systemFont(ofSize:13,weight:.bold)
         copy.imagePosition = .noImage
         copy.layer?.backgroundColor = accent.cgColor
         copy.contentTintColor = navy
-        setup(NSButton(),"xmark","Cancelar (Esc)",#selector(cancelShot))
+        setup(NSButton(),"xmark",l(.cancelHint),#selector(cancelShot))
         refresh()
     }
     required init?(coder:NSCoder) { nil }
@@ -148,7 +150,7 @@ final class EditorWindow:NSWindow {
         NSColor.black.withAlphaComponent(0.48).setFill()
         shade.fill()
         if selection.isEmpty {
-            badge("Arraste para selecionar   ·   ⌘A Tela inteira   ·   Esc Cancelar",x:bounds.midX-190,y:bounds.maxY-82)
+            badge(l(.drag),x:bounds.midX-190,y:bounds.maxY-82)
             return
         }
         NSGraphicsContext.saveGraphicsState()
@@ -236,7 +238,7 @@ final class EditorWindow:NSWindow {
         input.textColor = inks[ink]
         input.focusRingType = .none
         input.usesSingleLineMode = true
-        input.placeholderString = "Digite e pressione Enter"
+        input.placeholderString = l(.typeHint)
         input.delegate = self
         field = input
         addSubview(input)
@@ -263,8 +265,8 @@ final class EditorWindow:NSWindow {
     @objc func selectTool(_ b:NSButton) { tool = Tool(rawValue:b.tag) ?? .arrow; refresh() }
     @objc func palette() {
         let menu = NSMenu()
-        for (i,name) in ["Coral","Laranja","Amarelo","Verde","Azul","Violeta","Branco","Preto"].enumerated() {
-            let item = menu.addItem(withTitle:name,action:#selector(setInk),keyEquivalent:"")
+        for (i,name) in [Message.coral,.orange,.yellow,.green,.blue,.violet,.white,.black].enumerated() {
+            let item = menu.addItem(withTitle:l(name),action:#selector(setInk),keyEquivalent:"")
             item.tag = i; item.target = self; item.state = i == ink ? .on:.off
             item.image = NSImage(size:NSSize(width:16,height:16),flipped:false) { rect in
                 inks[i].setFill(); NSBezierPath(ovalIn:rect).fill(); return true
@@ -276,7 +278,7 @@ final class EditorWindow:NSWindow {
     @objc func weights() {
         let menu = NSMenu()
         for w in [2,4,7,11] {
-            let item = menu.addItem(withTitle:"Traço \(w) pt   ·   Texto \(14+3*w) pt",action:#selector(setWeight),keyEquivalent:"")
+            let item = menu.addItem(withTitle:"\(l(.stroke)) \(w) pt   ·   \(l(.text)) \(14+3*w) pt",action:#selector(setWeight),keyEquivalent:"")
             item.tag = w; item.target = self; item.state = CGFloat(w)==thickness ? .on:.off
         }
         menu.popUp(positioning:nil,at:.zero,in:sizeButton)
@@ -288,7 +290,7 @@ final class EditorWindow:NSWindow {
     @objc func copyShot() {
         endText()
         guard let image = picture.render(selection,marks:marks),let data = PictureFormat.png.encode(image) else { NSSound.beep(); return }
-        if write(image,png:data,to:.general) { onFinish("Imagem copiada") } else { NSSound.beep() }
+        if write(image,png:data,to:.general) { onFinish(l(.copied)) } else { NSSound.beep() }
     }
     func write(_ image:CGImage,png data:Data,to pb:NSPasteboard) -> Bool {
         let item = NSPasteboardItem()
@@ -314,7 +316,7 @@ final class EditorWindow:NSWindow {
         popup.selectItem(at:format.rawValue)
         popup.target = self
         popup.action = #selector(pickFormat)
-        let row = NSStackView(views:[NSTextField(labelWithString:"Formato"),popup])
+        let row = NSStackView(views:[NSTextField(labelWithString:l(.format)),popup])
         row.frame = NSRect(x:0,y:0,width:240,height:36)
         dialog.accessoryView = row
         dialog.allowedContentTypes = [format.type]
@@ -329,7 +331,7 @@ final class EditorWindow:NSWindow {
                 guard let image = self.picture.render(self.selection,marks:self.marks), let data = kind.encode(image) else { throw CocoaError(.fileWriteUnknown) }
                 try data.write(to:url,options:.atomic)
                 UserDefaults.standard.set(kind.rawValue,forKey:"format")
-                self.onFinish("Imagem salva")
+                self.onFinish(self.l(.saved))
             } catch { NSAlert(error:error).beginSheetModal(for:window) }
         }
     }

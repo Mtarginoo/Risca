@@ -7,37 +7,38 @@ struct CaptureMenu:View {
     @ObservedObject var keys:Keys
     let app:Risca
     var body:some View {
+        let l = keys.language
         VStack(alignment:.leading,spacing:13) {
             HStack(spacing:10) {
                 Image(nsImage:NSApp.applicationIconImage).resizable().frame(width:40,height:40)
                 Text("Risca").font(.system(size:23,weight:.bold,design:.rounded))
                 Spacer()
-                Button { app.quit() } label: { Image(systemName:"power").frame(width:28,height:28) }.help("Encerrar Risca")
+                Button { app.quit() } label: { Image(systemName:"power").frame(width:28,height:28) }.help(l(.quit))
             }
             ForEach(Action.allCases,id:\.self) { a in
                 Button { app.capture(a) } label: {
                     HStack(spacing:11) {
                         Image(systemName:a.symbol).font(.system(size:19,weight:.medium)).frame(width:24)
-                        Text(a.title).font(.system(size:14,weight:.semibold))
+                        Text(l(a.title)).font(.system(size:14,weight:.semibold))
                         Spacer()
                         let shortcuts = keys.active(a)
                         if let first = shortcuts.first {
-                            Text(first.label).font(.system(size:14,weight:.bold,design:.rounded)).lineLimit(1).padding(.horizontal,7).padding(.vertical,4).background(.black.opacity(0.12),in:RoundedRectangle(cornerRadius:6))
+                            Text(first.label(l)).font(.system(size:14,weight:.bold,design:.rounded)).lineLimit(1).padding(.horizontal,7).padding(.vertical,4).background(.black.opacity(0.12),in:RoundedRectangle(cornerRadius:6))
                             if shortcuts.count > 1 { Text("+\(shortcuts.count-1)").font(.caption) }
                         }
                     }.padding(.horizontal,14).frame(height:50).background(a == .region ? sea : Color.white.opacity(0.09),in:RoundedRectangle(cornerRadius:12)).foregroundStyle(a == .region ? night : .white).contentShape(Rectangle())
                 }
             }
             HStack {
-                Button("Abrir imagem…",systemImage:"photo") { app.openImage() }
+                Button(l(.openImage),systemImage:"photo") { app.openImage() }
                 Spacer()
-                Button("Atalhos…",systemImage:"keyboard") { app.settings() }
+                Button(l(.settings),systemImage:"gearshape") { app.settings() }
             }.padding(.vertical,3)
             Divider()
             if !keys.inactive.isEmpty {
-                Button("Atalho indisponível. Abrir ajustes",systemImage:"exclamationmark.triangle") { app.settings() }.foregroundStyle(.orange)
+                Button(l(.missingShortcut),systemImage:"exclamationmark.triangle") { app.settings() }.foregroundStyle(.orange)
             }
-            Text("⌘C  Copiar     ⌘S  Salvar     Esc  Cancelar").font(.system(size:12,weight:.medium)).foregroundStyle(.secondary).frame(maxWidth:.infinity)
+            Text(l(.tips)).font(.system(size:12,weight:.medium)).foregroundStyle(.secondary).frame(maxWidth:.infinity)
         }.buttonStyle(.plain).padding(18).frame(width:342).background(LinearGradient(colors:[Color(nsColor:NSColor(rgb:0x233051)),night],startPoint:.topLeading,endPoint:.bottomTrailing)).environment(\.colorScheme,.dark)
     }
 }
@@ -60,18 +61,25 @@ enum CaptureError: Error { case permission, missing }
     var screen:NSScreen { NSScreen.screens.first(where:{$0.frame.contains(NSEvent.mouseLocation)}) ?? NSScreen.main ?? NSScreen.screens[0] }
     func applicationDidFinishLaunching(_ notification:Notification) {
         NSApp.setActivationPolicy(.accessory)
+        applyLanguage(keys.language)
+        keys.languageChanged = { [weak self] in self?.applyLanguage($0) }
+        configureMenu()
+    }
+    func applyLanguage(_ l:Language) {
+        status.button?.toolTip = l(.tooltip)
         let main = NSMenu()
         let item = NSMenuItem()
         main.addItem(item)
-        let edit = NSMenu(title:"Editar")
-        for (label,action,key) in [("Recortar","cut:","x"),("Copiar","copy:","c"),("Colar","paste:","v"),("Selecionar tudo","selectAll:","a")] {
+        let edit = NSMenu(title:l(.edit))
+        for (label,action,key) in [(l(.cut),"cut:","x"),(l(.copy),"copy:","c"),(l(.paste),"paste:","v"),(l(.selectAll),"selectAll:","a")] {
             edit.addItem(withTitle:label,action:Selector(action),keyEquivalent:key)
         }
         item.submenu = edit
         NSApp.mainMenu = main
+    }
+    func configureMenu() {
         if let button = status.button {
             button.image = NSImage(systemSymbolName:"pencil.and.outline",accessibilityDescription:"Risca") ?? NSImage(systemSymbolName:"viewfinder",accessibilityDescription:"Risca")
-            button.toolTip = "Risca · Capturar e anotar"
             button.target = self
             button.action = #selector(toggle)
         }
@@ -103,7 +111,7 @@ enum CaptureError: Error { case permission, missing }
     func settings() {
         menu.performClose(nil)
         if shortcutWindow == nil {
-            let w = ShortcutWindow(contentRect:NSRect(x:0,y:0,width:480,height:498),styleMask:[.titled,.closable],backing:.buffered,defer:false)
+            let w = ShortcutWindow(contentRect:NSRect(x:0,y:0,width:500,height:570),styleMask:[.titled,.closable],backing:.buffered,defer:false)
             w.isReleasedWhenClosed = false
             w.title = "Risca"
             w.appearance = NSAppearance(named:.darkAqua)
@@ -120,8 +128,8 @@ enum CaptureError: Error { case permission, missing }
         alert.messageText = title
         alert.informativeText = description
         if access {
-            alert.addButton(withTitle:"Abrir Ajustes")
-            alert.addButton(withTitle:"Agora não")
+            alert.addButton(withTitle:keys.language(.openSettings))
+            alert.addButton(withTitle:keys.language(.later))
         }
         if alert.runModal() == .alertFirstButtonReturn,access,let url = URL(string:"x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") { NSWorkspace.shared.open(url) }
     }
@@ -149,9 +157,9 @@ enum CaptureError: Error { case permission, missing }
                 let shot = try await SCScreenshotManager.captureImage(contentFilter:filter,configuration:config)
                 present(shot,screen:target,full:action == .display)
             } catch CaptureError.permission {
-                message("Permita a captura de tela","Em Privacidade e Segurança → Gravação de Tela e Áudio do Sistema, ative o Risca. Se o macOS solicitar, encerre e reabra o app. O Risca só captura uma imagem quando você pede.",access:true)
+                message(keys.language(.allowCapture),keys.language(.permission),access:true)
             } catch {
-                message("Não foi possível capturar a tela",error.localizedDescription,access:!CGPreflightScreenCaptureAccess())
+                message(keys.language(.captureError),error.localizedDescription,access:!CGPreflightScreenCaptureAccess())
             }
         }
     }
@@ -164,7 +172,7 @@ enum CaptureError: Error { case permission, missing }
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.image]
         panel.allowsMultipleSelection = false
-        panel.prompt = "Anotar"
+        panel.prompt = keys.language(.annotate)
         NSApp.activate(ignoringOtherApps:true)
         guard panel.runModal() == .OK,let url = panel.url else { return }
         guard let source = CGImageSourceCreateWithURL(url as CFURL,nil),
@@ -175,7 +183,7 @@ enum CaptureError: Error { case permission, missing }
                 kCGImageSourceCreateThumbnailWithTransform:true,
                 kCGImageSourceThumbnailMaxPixelSize:max(w,h)
               ] as CFDictionary) else {
-            message("Imagem indisponível","Escolha outro arquivo de imagem.")
+            message(keys.language(.imageError),keys.language(.retryImage))
             return
         }
         present(image,screen:screen,full:true,imported:true)
@@ -195,7 +203,7 @@ enum CaptureError: Error { case permission, missing }
             let width = CGFloat(pixels.width)*factor, height = CGFloat(pixels.height)*factor
             space = CGRect(x:(bounds.width-width)/2,y:(bounds.height-height)/2,width:width,height:height)
         }
-        let canvas = Canvas(frame:bounds,picture:Picture(pixels:pixels,frame:space),full:full)
+        let canvas = Canvas(frame:bounds,picture:Picture(pixels:pixels,frame:space),full:full,language:keys.language)
         canvas.onFinish = { [weak self] message in
             self?.editor?.orderOut(nil)
             self?.editor = nil

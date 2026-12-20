@@ -20,7 +20,7 @@ iconutil -c icns build/AppIcon.iconset -o "$app/Contents/Resources/AppIcon.icns"
 slices=()
 for arch in "${targets[@]}"; do
     echo "Building for ${arch}..."
-    swiftc -O -target "$arch-apple-macosx14.0" Drawing.swift Editor.swift Keys.swift Risca.swift -o "$scratch/$arch"
+    swiftc -O -target "$arch-apple-macosx14.0" Language.swift Drawing.swift Editor.swift Keys.swift Risca.swift -o "$scratch/$arch"
     slices+=("$scratch/$arch")
 done
 lipo -create "${slices[@]}" -output "$app/Contents/MacOS/Risca"
@@ -36,14 +36,20 @@ cat > "$app/Contents/Info.plist" <<'PLIST'
 <key>CFBundleName</key><string>Risca</string>
 <key>CFBundleIconFile</key><string>AppIcon.icns</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.0</string>
-<key>CFBundleVersion</key><string>1</string>
+<key>CFBundleShortVersionString</key><string>1.1</string>
+<key>CFBundleVersion</key><string>2</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>LSUIElement</key><true/>
-<key>NSScreenCaptureUsageDescription</key><string>O Risca captura uma imagem do monitor que você escolher para recortar e anotar localmente.</string>
+<key>CFBundleDevelopmentRegion</key><string>en</string>
+<key>NSScreenCaptureUsageDescription</key><string>Risca captures the selected display so you can crop and annotate the image on your Mac.</string>
 </dict></plist>
 PLIST
 plutil -lint "$app/Contents/Info.plist"
+for lang in en es pt-BR; do
+    mkdir -p "$app/Contents/Resources/$lang.lproj"
+    cp "Resources/$lang.lproj/InfoPlist.strings" "$app/Contents/Resources/$lang.lproj/"
+    plutil -lint "$app/Contents/Resources/$lang.lproj/InfoPlist.strings"
+done
 codesign --force --sign - "$app"
 codesign --verify --strict --all-architectures "$app"
 if [[ -e build/Risca.app ]]; then

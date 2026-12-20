@@ -13,7 +13,7 @@ let inks: [NSColor] = [0xFF485B,0xFFAE23,0xFFE043,0x19D899,0x278BFF,0xAC65FF,0xF
 enum Tool: Int, CaseIterable {
     case move, pen, line, arrow, box, oval, marker, text, cover
     var symbol: String { ["arrow.up.and.down.and.arrow.left.and.right","pencil.tip","line.diagonal","arrow.up.right","rectangle","circle","highlighter","textformat","rectangle.fill"][rawValue] }
-    var title: String { ["Mover recorte","Mão livre","Linha","Seta","Retângulo","Elipse","Marca-texto","Texto","Cobrir com preto"][rawValue] }
+    var title: Message { [.move,.pen,.line,.arrow,.box,.oval,.marker,.text,.cover][rawValue] }
     var key: String { ["v","p","l","a","r","o","m","t","b"][rawValue] }
 }
 func dragRect(_ a:CGPoint, _ b:CGPoint) -> CGRect {

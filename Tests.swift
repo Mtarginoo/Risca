@@ -21,22 +21,37 @@ import Carbon.HIToolbox
         }
         k.recording = .region
         k.record(press(80))
-        precondition(k.list.count == 2 && k.list.last!.label == "F19")
+        precondition(k.list.count == 2 && k.list.last!.label(k.language) == "F19")
         k.recording = .display
         k.record(press(80))
         precondition(!k.warning.isEmpty && k.list.count == 2)
         k.record(press(90,[.option,.control]))
-        precondition(k.list.count == 3 && k.list.last!.label == "⌃⌥F20")
+        precondition(k.list.count == 3 && k.list.last!.label(k.language) == "⌃⌥F20")
         precondition(Keys(prefs:prefs).list == k.list)
         k.recording = .region
         k.record(press(53))
         precondition(k.recording == nil)
-        let settings = NSHostingView(rootView:KeySettings(keys:k))
-        settings.frame = CGRect(x:0,y:0,width:480,height:498)
-        try snapshot(settings,"shortcuts")
-        let menu = NSHostingView(rootView:CaptureMenu(keys:k,app:Risca()))
-        menu.frame = CGRect(origin:.zero,size:menu.fittingSize)
-        try snapshot(menu,"quick")
+        precondition(k.language == .english)
+        let original = k.list
+        let oldSpace = BindingKey(action:.region,code:49,flags:0,key:"Espaço")
+        let risca = Risca()
+        for (lang,area,space) in [(Language.english,"Select area","Space"),(.spanish,"Seleccionar área","Espacio"),(.brazilianPortuguese,"Selecionar área","Espaço")] {
+            k.language = lang
+            let reloaded = Keys(prefs:prefs)
+            precondition(reloaded.language == lang && reloaded.list == original)
+            precondition(lang(.region) == area && oldSpace.label(lang) == space)
+            for message in Message.allCases { precondition(!lang(message).isEmpty) }
+            let settings = NSHostingView(rootView:KeySettings(keys:k))
+            settings.frame = CGRect(x:0,y:0,width:500,height:570)
+            try snapshot(settings,"shortcuts-\(lang.rawValue)")
+            let menu = NSHostingView(rootView:CaptureMenu(keys:k,app:risca))
+            menu.frame = CGRect(origin:.zero,size:menu.fittingSize)
+            try snapshot(menu,"quick-\(lang.rawValue)")
+        }
+        prefs.set("unsupported",forKey:Language.preference)
+        precondition(Keys(prefs:prefs).language == .english)
+        k.language = .english
+        print("Languages: English default, persistence, fallback and shortcut preservation OK")
         k.suspend()
         k.resume()
         precondition(!k.inactive.contains(k.list[1].id))
@@ -51,7 +66,7 @@ import Carbon.HIToolbox
         let image = ctx.makeImage()!
         let frame = CGRect(x:0,y:0,width:1000,height:640)
         let picture = Picture(pixels:image,frame:frame)
-        let canvas = Canvas(frame:frame,picture:picture,full:false)
+        let canvas = Canvas(frame:frame,picture:picture,full:false,language:.english)
         canvas.selection = CGRect(x:140,y:130,width:720,height:372)
         canvas.refresh()
         canvas.append(Mark(tool:.text,points:[CGPoint(x:220,y:350)],ink:navy,width:7,text:"Review this detail"))
