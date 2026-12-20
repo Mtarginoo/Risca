@@ -6,7 +6,9 @@ Capture a region of your screen, draw an arrow, and paste the result straight in
 
 macOS 14 Sonoma or later · Apple silicon and Intel · [MIT license](LICENSE)
 
-![Risca editor showing a selected area, text, a highlight, an arrow, a rectangle, and the annotation toolbar](docs/editor.png)
+![Risca in action: select a chart, point an arrow at Friday’s peak, label it “Launch day!”, then copy and paste the annotated image into a chat draft.](docs/risca-demo.gif)
+
+*Animated walkthrough using sample data.* [View a still image of the editor](docs/editor.png)
 
 ## Installation
 
